@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Heart, MapPin, Briefcase, CheckCircle2 } from "lucide-react";
+import { Heart, MapPin, Briefcase, CheckCircle2, Crown } from "lucide-react";
 import { useState } from "react";
 
 interface ProfileCardProps {
@@ -15,6 +15,7 @@ interface ProfileCardProps {
   matchPercentage?: number;
   isOnline?: boolean;
   isVerified?: boolean;
+  isModel?: boolean; // Added isModel prop
 }
 
 export function ProfileCard({
@@ -27,6 +28,7 @@ export function ProfileCard({
   matchPercentage,
   isOnline,
   isVerified,
+  isModel, // Destructure isModel prop
 }: ProfileCardProps) {
   const [isLiked, setIsLiked] = useState(false);
 
@@ -39,7 +41,7 @@ export function ProfileCard({
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        
+
         {matchPercentage && (
           <div className="absolute top-3 left-3">
             <div className="bg-primary text-primary-foreground text-sm font-semibold px-3 py-1 rounded-full">
@@ -74,6 +76,9 @@ export function ProfileCard({
             {isVerified && (
               <CheckCircle2 className="h-5 w-5 text-chart-5" />
             )}
+            {isModel && ( // Added model crown badge
+              <Crown className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+            )}
           </div>
           <div className="flex items-center gap-1 text-sm text-white/90 mb-2">
             <MapPin className="h-3 w-3" />
@@ -96,7 +101,7 @@ export function ProfileCard({
           </div>
         </div>
       </div>
-      
+
       <div className="p-4">
         <Button className="w-full" data-testid={`button-view-profile-${name.toLowerCase().replace(' ', '-')}`}>
           View Profile

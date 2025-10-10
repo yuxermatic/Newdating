@@ -16,6 +16,7 @@ import Dashboard from "@/pages/Dashboard";
 import VerifyEmail from "@/pages/VerifyEmail";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
+import BecomeModel from "@/pages/BecomeModel";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/create-profile" component={CreateProfile} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/verify-email" component={VerifyEmail} />
+      <Route path="/become-model" component={BecomeModel} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />

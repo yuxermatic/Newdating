@@ -174,6 +174,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ============= PROFILE ROUTES =============
+  app.get("/api/profiles/top-models", async (req, res) => {
+    try {
+      const profiles = await storage.getTopModels(3);
+      res.json({ profiles });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/profiles", requireAuth, async (req, res) => {
     try {
       const { minAge, maxAge, distance, onlineOnly, verifiedOnly, interests } = req.query;

@@ -6,6 +6,8 @@ import { MembershipTiers } from "@/components/MembershipTiers";
 import { Button } from "@/components/ui/button";
 import { Grid, List } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Crown } from "lucide-react";
 
 const profile1 = "/attached_assets/IMG-20250926-WA0001_1760054273800.jpg";
 const profile2 = "/attached_assets/IMG-20250926-WA0003_1760054273766.jpg";
@@ -22,6 +24,12 @@ import event5 from "@assets/stock_images/cooking_class_with_d_1d5f94a6.jpg";
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  
+  const { data: topModelsData } = useQuery({
+    queryKey: ["/api/profiles/top-models"],
+  });
+
+  const topModels = (topModelsData as any)?.profiles || [];
 
   //todo: remove mock functionality
   const mockProfiles = [
@@ -178,6 +186,33 @@ export default function Home() {
         <HeroSection />
 
       <div className="container mx-auto px-4 py-16">
+        {topModels.length > 0 && (
+          <section className="mb-16">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 mb-4">
+                <Crown className="h-8 w-8 text-yellow-500" />
+                <h2 className="text-3xl md:text-4xl font-serif font-bold">
+                  Top Featured Models
+                </h2>
+                <Crown className="h-8 w-8 text-yellow-500" />
+              </div>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Connect with our most popular verified models
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {topModels.map((model: any, index: number) => (
+                <div key={model.id} className="relative">
+                  <div className="absolute -top-4 -left-4 bg-gradient-to-br from-yellow-500 to-yellow-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg z-10 shadow-lg">
+                    #{index + 1}
+                  </div>
+                  <ProfileCard {...model} isModel={true} />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="mb-16">
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-center mb-4">
             Event Categories

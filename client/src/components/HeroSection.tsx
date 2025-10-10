@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Heart, Calendar, Users } from "lucide-react";
 import heroImage from "@assets/stock_images/speed_dating_event_w_e27549c9.jpg";
+import { Logo } from "@/components/Logo"; // Import the Logo component
 
 export function HeroSection() {
   return (
@@ -43,7 +44,69 @@ export function HeroSection() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-8 md:gap-16">
+        {/* Placeholder for Top 3 Models Section */}
+        <div className="mt-16">
+          <h2 className="text-3xl font-bold mb-8">Featured Creators</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Model Card 1 */}
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-lg shadow-lg">
+              <img
+                src="https://via.placeholder.com/150"
+                alt="Model 1"
+                className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+              />
+              <h3 className="text-xl font-semibold">Model Name 1</h3>
+              <p className="text-white/80">Bio snippet...</p>
+              <Button variant="secondary" className="mt-4">
+                View Profile
+              </Button>
+            </div>
+            {/* Model Card 2 */}
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-lg shadow-lg">
+              <img
+                src="https://via.placeholder.com/150"
+                alt="Model 2"
+                className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+              />
+              <h3 className="text-xl font-semibold">Model Name 2</h3>
+              <p className="text-white/80">Bio snippet...</p>
+              <Button variant="secondary" className="mt-4">
+                View Profile
+              </Button>
+            </div>
+            {/* Model Card 3 */}
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-lg shadow-lg">
+              <img
+                src="https://via.placeholder.com/150"
+                alt="Model 3"
+                className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+              />
+              <h3 className="text-xl font-semibold">Model Name 3</h3>
+              <p className="text-white/80">Bio snippet...</p>
+              <Button variant="secondary" className="mt-4">
+                View Profile
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Placeholder for Model Monetization Program */}
+        <div className="mt-16">
+          <h2 className="text-3xl font-bold mb-8">Join Our Creator Program</h2>
+          <p className="text-xl mb-8 max-w-3xl mx-auto text-white/90">
+            Models and creators can find opportunities to monetize their content and
+            collaborate with us.
+          </p>
+          <Button
+            size="lg"
+            className="text-lg px-8 bg-chart-3 hover:bg-chart-3/90"
+            data-testid="button-become-creator"
+          >
+            Become a Creator
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-8 md:gap-16 mt-16">
           <div className="flex items-center gap-3">
             <div className="bg-white/20 backdrop-blur-sm p-3 rounded-full">
               <Users className="h-6 w-6" />

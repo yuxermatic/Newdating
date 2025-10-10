@@ -33,6 +33,9 @@ export const profiles = pgTable("profiles", {
   isOnline: boolean("is_online").default(false),
   isVerified: boolean("is_verified").default(false),
   membershipTier: text("membership_tier").default("basic"), // basic, premium, vip
+  isModel: boolean("is_model").default(false),
+  modelEarnings: integer("model_earnings").default(0),
+  modelRating: integer("model_rating").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

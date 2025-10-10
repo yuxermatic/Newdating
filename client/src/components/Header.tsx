@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./ThemeToggle";
-import { Heart, Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { Logo } from "./Logo";
 import { Link, useLocation } from "wouter";
 import {
   Sheet,
@@ -8,6 +9,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Crown } from "lucide-react";
 
 export function Header() {
   const [location, setLocation] = useLocation();
@@ -44,15 +47,19 @@ export function Header() {
     { href: "/membership", label: "Membership" },
   ];
 
+  const navLinkClass = (href) =>
+    `text-sm font-medium transition-colors hover:text-primary cursor-pointer ${
+      location === href ? "text-primary" : "text-muted-foreground"
+    }`;
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2" data-testid="link-home">
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Heart className="h-5 w-5" />
+          <Link href="/">
+            <div className="cursor-pointer">
+              <Logo />
             </div>
-            <span className="font-serif text-xl font-bold">Eboni Dating</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-6" role="navigation" aria-label="Main navigation">
@@ -73,6 +80,12 @@ export function Header() {
                 </span>
               </Link>
             ))}
+            <Link href="/become-model">
+              <span className={navLinkClass("/become-model")} data-testid="link-become-model">
+                <Crown className="h-4 w-4 inline mr-1" />
+                Become a Model
+              </span>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -83,6 +96,11 @@ export function Header() {
                   <Link href="/dashboard">
                     <Button variant="ghost" data-testid="button-dashboard">
                       Dashboard
+                    </Button>
+                  </Link>
+                  <Link href="/messages">
+                    <Button variant="ghost" data-testid="button-messages">
+                      Messages
                     </Button>
                   </Link>
                   <Button variant="outline" onClick={handleLogout} data-testid="button-logout">
@@ -126,12 +144,23 @@ export function Header() {
                       </span>
                     </Link>
                   ))}
+                  <Link href="/become-model">
+                    <span className={navLinkClass("/become-model")} data-testid="link-become-model">
+                      <Crown className="h-4 w-4 inline mr-1" />
+                      Become a Model
+                    </span>
+                  </Link>
                   <div className="flex flex-col gap-2 mt-4">
                     {isLoggedIn ? (
                       <>
                         <Link href="/dashboard">
                           <Button variant="ghost" className="w-full" asChild>
                             <span>Dashboard</span>
+                          </Button>
+                        </Link>
+                        <Link href="/messages">
+                          <Button variant="ghost" className="w-full" asChild>
+                            <span>Messages</span>
                           </Button>
                         </Link>
                         <Button variant="outline" onClick={handleLogout} className="w-full">Sign Out</Button>

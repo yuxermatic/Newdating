@@ -1,4 +1,4 @@
-import { 
+import {
   type User, type InsertUser,
   type Profile, type InsertProfile,
   type Event, type InsertEvent,
@@ -17,7 +17,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, update: Partial<User>): Promise<User | undefined>;
   getUserByVerificationToken(token: string): Promise<User | undefined>;
-  
+
   // Profiles
   getProfile(id: string): Promise<Profile | undefined>;
   getProfileByUserId(userId: string): Promise<Profile | undefined>;
@@ -32,39 +32,40 @@ export interface IStorage {
   }): Promise<Profile[]>;
   createProfile(profile: InsertProfile & { userId: string }): Promise<Profile>;
   updateProfile(id: string, profile: Partial<InsertProfile>): Promise<Profile | undefined>;
-  
+  getTopModels(limit: number): Promise<Profile[]>;
+
   // Events
   getEvent(id: string): Promise<Event | undefined>;
   getAllEvents(): Promise<Event[]>;
   getEventsByCategory(category: string): Promise<Event[]>;
   createEvent(event: InsertEvent): Promise<Event>;
   updateEventSpots(id: string, spotsAvailable: number): Promise<Event | undefined>;
-  
+
   // Event Registrations
   getEventRegistration(eventId: string, userId: string): Promise<EventRegistration | undefined>;
   getUserEventRegistrations(userId: string): Promise<EventRegistration[]>;
   createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
   cancelEventRegistration(id: string): Promise<void>;
-  
+
   // Likes
   getLike(fromUserId: string, toUserId: string): Promise<Like | undefined>;
   getUserLikes(userId: string): Promise<Like[]>;
   getUserLikedBy(userId: string): Promise<Like[]>;
   createLike(like: InsertLike): Promise<Like>;
   deleteLike(id: string): Promise<void>;
-  
+
   // Matches
   getMatch(id: string): Promise<Match | undefined>;
   getUserMatches(userId: string): Promise<Match[]>;
   checkIfMatched(user1Id: string, user2Id: string): Promise<Match | undefined>;
   createMatch(match: InsertMatch): Promise<Match>;
-  
+
   // Messages
   getMessage(id: string): Promise<Message | undefined>;
   getMatchMessages(matchId: string): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessageAsRead(id: string): Promise<void>;
-  
+
   // Favorites
   getFavorite(userId: string, profileId: string): Promise<Favorite | undefined>;
   getUserFavorites(userId: string): Promise<Favorite[]>;
@@ -104,8 +105,8 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
+    const user: User = {
+      ...insertUser,
       id,
       isEmailVerified: false,
       emailVerificationToken: null,
@@ -168,7 +169,7 @@ export class MemStorage implements IStorage {
       profiles = profiles.filter(p => p.isVerified);
     }
     if (filters.interests && filters.interests.length > 0) {
-      profiles = profiles.filter(p => 
+      profiles = profiles.filter(p =>
         p.interests.some(interest => filters.interests!.includes(interest))
       );
     }
@@ -186,6 +187,8 @@ export class MemStorage implements IStorage {
       isOnline: insertProfile.isOnline ?? false,
       isVerified: insertProfile.isVerified ?? false,
       membershipTier: insertProfile.membershipTier ?? "basic",
+      isModel: insertProfile.isModel ?? false,
+      modelRating: insertProfile.modelRating ?? 0,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -204,6 +207,13 @@ export class MemStorage implements IStorage {
     };
     this.profiles.set(id, updatedProfile);
     return updatedProfile;
+  }
+
+  async getTopModels(limit: number): Promise<Profile[]> {
+    return Array.from(this.profiles.values())
+      .filter(p => p.isModel)
+      .sort((a, b) => (b.modelRating || 0) - (a.modelRating || 0))
+      .slice(0, limit);
   }
 
   // Events
