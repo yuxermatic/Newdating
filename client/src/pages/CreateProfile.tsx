@@ -29,10 +29,14 @@ import { apiRequest } from "@/lib/queryClient";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  age: z.number().min(18, "Must be at least 18 years old").max(100),
+  age: z.coerce.number().min(18, "Must be at least 18 years old").max(100),
   gender: z.string().min(1, "Gender is required"),
   bio: z.string().optional(),
+  country: z.string().min(1, "Country is required"),
+  city: z.string().min(1, "City is required"),
   location: z.string().min(1, "Location is required"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  countryCode: z.string().min(1, "Country code is required"),
   profession: z.string().optional(),
   interests: z.array(z.string()).min(1, "Select at least one interest"),
   photos: z.array(z.string()).min(1, "Add at least one photo"),
@@ -60,7 +64,11 @@ export default function CreateProfile() {
       age: 25,
       gender: "",
       bio: "",
+      country: "",
+      city: "",
       location: "",
+      phoneNumber: "",
+      countryCode: "",
       profession: "",
       interests: [],
       photos: [],
@@ -72,7 +80,7 @@ export default function CreateProfile() {
     const updated = selectedInterests.includes(interest)
       ? selectedInterests.filter(i => i !== interest)
       : [...selectedInterests, interest];
-    
+
     setSelectedInterests(updated);
     form.setValue("interests", updated);
   };
@@ -94,7 +102,7 @@ export default function CreateProfile() {
         title: "Profile created!",
         description: "Your profile has been successfully created",
       });
-      
+
       setLocation("/dashboard");
     } catch (error: any) {
       toast({
@@ -183,12 +191,72 @@ export default function CreateProfile() {
 
               <FormField
                 control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Country</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Country" data-testid="input-country" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City</FormLabel>
+                    <FormControl>
+                      <Input placeholder="City" data-testid="input-city" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="location"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Location</FormLabel>
                     <FormControl>
-                      <Input placeholder="City, State" data-testid="input-location" {...field} />
+                      <Input placeholder="Your address or general location" data-testid="input-location" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="countryCode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Country Code</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., +1" data-testid="input-country-code" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Your phone number" data-testid="input-phone-number" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

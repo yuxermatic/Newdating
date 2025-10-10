@@ -11,6 +11,7 @@ import {
   insertMessageSchema,
   insertFavoriteSchema,
 } from "@shared/schema";
+import { sendVerificationEmail, generateVerificationToken } from "./email";
 
 // Extend session types
 declare module "express-session" {
@@ -24,6 +25,20 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!req.session.userId) {
     return res.status(401).json({ error: "Unauthorized" });
   }
+  next();
+}
+
+// Admin middleware
+async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  
+  const user = await storage.getUser(req.session.userId);
+  if (!user || user.role !== 'admin') {
+    return res.status(403).json({ error: "Admin access required" });
+  }
+  
   next();
 }
 
@@ -42,17 +57,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Hash password
       const hashedPassword = await bcrypt.hash(userData.password, 10);
+      
+      // Generate verification token
+      const verificationToken = generateVerificationToken();
+      
       const user = await storage.createUser({
         ...userData,
         password: hashedPassword,
       });
       
-      // Set session
-      req.session.userId = user.id;
+      // Update user with verification token
+      await storage.updateUser(user.id, {
+        emailVerificationToken: verificationToken,
+      });
+      
+      // Send verification email
+      await sendVerificationEmail(userData.email, verificationToken);
       
       // Remove password from response
       const { password, ...userWithoutPassword } = user;
-      res.json({ user: userWithoutPassword });
+      res.json({ 
+        user: userWithoutPassword,
+        message: "Please check your email to verify your account"
+      });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
     }
@@ -70,8 +97,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log("[LOGIN] User found, comparing password");
-      console.log("[LOGIN] Stored hash:", user.password);
-      console.log("[LOGIN] Input password:", password);
       
       // Check password
       const isValid = await bcrypt.compare(password, user.password);
@@ -81,11 +106,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Invalid credentials" });
       }
 
+      // Check email verification
+      if (!user.isEmailVerified) {
+        return res.status(403).json({ error: "Please verify your email before logging in" });
+      }
+
       // Set session
       req.session.userId = user.id;
 
       // Remove password from response
-      const { password: _, ...userWithoutPassword } = user;
+      const { password: _, emailVerificationToken: __, ...userWithoutPassword } = user;
       res.json({ user: userWithoutPassword });
     } catch (error: any) {
       console.log("[LOGIN] Error:", error);
@@ -108,8 +138,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
-      const { password, ...userWithoutPassword } = user;
+      const { password, emailVerificationToken, ...userWithoutPassword } = user;
       res.json({ user: userWithoutPassword });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/auth/verify-email", async (req, res) => {
+    try {
+      const { token } = req.query;
+      
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ error: "Invalid verification token" });
+      }
+
+      const user = await storage.getUserByVerificationToken(token);
+      if (!user) {
+        return res.status(404).json({ error: "Invalid or expired verification token" });
+      }
+
+      if (user.isEmailVerified) {
+        return res.json({ message: "Email already verified" });
+      }
+
+      await storage.updateUser(user.id, {
+        isEmailVerified: true,
+        emailVerificationToken: null,
+      });
+
+      res.json({ message: "Email verified successfully! You can now log in." });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -487,6 +545,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       await storage.deleteFavorite(req.params.id);
       res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ============= ADMIN ROUTES =============
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+      const users = Array.from((storage as any).users.values()).map(user => {
+        const { password, emailVerificationToken, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+      });
+      res.json({ users });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/admin/profiles", requireAdmin, async (req, res) => {
+    try {
+      const profiles = await storage.getAllProfiles();
+      res.json({ profiles });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+    try {
+      const users = Array.from((storage as any).users.values());
+      const profiles = await storage.getAllProfiles();
+      const events = await storage.getAllEvents();
+      const matches = Array.from((storage as any).matches.values());
+      
+      res.json({
+        stats: {
+          totalUsers: users.length,
+          verifiedUsers: users.filter(u => u.isEmailVerified).length,
+          totalProfiles: profiles.length,
+          totalEvents: events.length,
+          totalMatches: matches.length,
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/users/:id/verify", requireAdmin, async (req, res) => {
+    try {
+      const profile = await storage.getProfile(req.params.id);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      const updated = await storage.updateProfile(req.params.id, { isVerified: true });
+      res.json({ profile: updated });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

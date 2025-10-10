@@ -13,6 +13,9 @@ import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import CreateProfile from "@/pages/CreateProfile";
 import Dashboard from "@/pages/Dashboard";
+import VerifyEmail from "@/pages/VerifyEmail";
+import AdminLogin from "@/pages/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,6 +29,9 @@ function Router() {
       <Route path="/signup" component={Signup} />
       <Route path="/create-profile" component={CreateProfile} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/verify-email" component={VerifyEmail} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -8,6 +8,9 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  isEmailVerified: boolean("is_email_verified").default(false),
+  emailVerificationToken: text("email_verification_token"),
+  role: text("role").default("user"), // user, admin
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -19,7 +22,11 @@ export const profiles = pgTable("profiles", {
   age: integer("age").notNull(),
   gender: text("gender").notNull(),
   bio: text("bio"),
+  country: text("country").notNull(),
+  city: text("city").notNull(),
   location: text("location").notNull(),
+  phoneNumber: text("phone_number").notNull(),
+  countryCode: text("country_code").notNull(),
   profession: text("profession"),
   interests: text("interests").array().notNull().default(sql`'{}'::text[]`),
   photos: text("photos").array().notNull().default(sql`'{}'::text[]`),
@@ -107,7 +114,11 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   name: z.string().min(2, "Name must be at least 2 characters"),
   age: z.number().min(18, "Must be at least 18 years old").max(100),
   gender: z.string().min(1, "Gender is required"),
+  country: z.string().min(1, "Country is required"),
+  city: z.string().min(1, "City is required"),
   location: z.string().min(1, "Location is required"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  countryCode: z.string().min(1, "Country code is required"),
   interests: z.array(z.string()).min(1, "Select at least one interest"),
   photos: z.array(z.string()).min(1, "Add at least one photo"),
 });

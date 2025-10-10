@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Grid, List } from "lucide-react";
 import { useState } from "react";
 
-import profile1 from "@assets/stock_images/professional_portrai_3025a04c.jpg";
-import profile2 from "@assets/stock_images/professional_portrai_07fd91f6.jpg";
-import profile3 from "@assets/stock_images/professional_portrai_bf75e54d.jpg";
-import profile4 from "@assets/stock_images/professional_portrai_e26f6d71.jpg";
-import profile5 from "@assets/stock_images/professional_portrai_8c02a881.jpg";
-import profile6 from "@assets/stock_images/professional_portrai_c9cad671.jpg";
+const profile1 = "/attached_assets/IMG-20250926-WA0001_1760054273800.jpg";
+const profile2 = "/attached_assets/IMG-20250926-WA0003_1760054273766.jpg";
+const profile3 = "/attached_assets/IMG-20250926-WA0004_1760054273732.jpg";
+const profile4 = "/attached_assets/IMG-20250926-WA0005_1760054273578.jpg";
+const profile5 = "/attached_assets/Screenshot_20251009_190326_Chrome Dev_1760033512748.jpg";
+const profile6 = "/attached_assets/Screenshot_20251009_190408_Chrome Dev_1760033512704.jpg";
 
 import event1 from "@assets/stock_images/speed_dating_event_w_632f8e09.jpg";
 import event2 from "@assets/stock_images/wine_tasting_event_w_a29f56e4.jpg";
@@ -168,8 +168,14 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen">
-      <HeroSection />
+    <div className="min-h-screen" style={{
+      backgroundImage: 'url(/attached_assets/IMG-20250926-WA0002_1760054273852.jpg)',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundAttachment: 'fixed'
+    }}>
+      <div className="bg-black/40 min-h-screen">
+        <HeroSection />
 
       <div className="container mx-auto px-4 py-16">
         <section className="mb-16">
@@ -267,6 +273,7 @@ export default function Home() {
             Join Now - It's Free
           </Button>
         </section>
+      </div>
       </div>
     </div>
   );
